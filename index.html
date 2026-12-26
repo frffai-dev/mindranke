@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A short, approachable set of reasoning puzzles for practice. Ten questions, no pressure.">
+  <title>Reasoning practice — ClearMind</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f2e9;
+      --surface: #fbfaf6;
+      --ink: #24362f;
+      --muted: #6b7770;
+      --line: #ddd9ce;
+      --green: #386b5a;
+      --green-dark: #2d594a;
+      --mint: #e3eee8;
+      --coral: #d88f74;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--paper); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, a { font: inherit; }
+    a { color: inherit; }
+    .topbar {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 max(6vw, calc((100vw - 1260px) / 2));
+      border-bottom: 1px solid var(--line);
+      background: rgba(251, 250, 246, .48);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--ink);
+      text-decoration: none;
+      font: 700 19px var(--serif);
+      letter-spacing: -.4px;
+    }
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 11px 11px 11px 4px;
+      background: var(--green);
+      color: white;
+      font: 700 13px var(--mono);
+      transform: rotate(-5deg);
+    }
+    .nav { display: flex; gap: 8px; align-items: center; }
+    .nav a {
+      padding: 11px 16px;
+      border-radius: 24px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+      text-decoration: none;
+      transition: background .2s ease, color .2s ease;
+    }
+    .nav a:hover, .nav a[aria-current="page"] {
+      background: #ece8dc;
+      color: var(--ink);
+    }
+    main { width: min(1020px, calc(100% - 40px)); margin: 54px auto 76px; }
+    .page-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 30px;
+      margin-bottom: 35px;
+    }
+    .eyebrow {
+      margin-bottom: 12px;
+      color: var(--green);
+      font: 700 11px var(--mono);
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      max-width: 760px;
+      font: 700 clamp(38px, 6vw, 58px)/1.08 var(--serif);
+      letter-spacing: -2.2px;
+    }
+    .page-heading p {
+      max-width: 560px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    .time-note {
+      flex: 0 0 auto;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .time-note::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 10px;
+      border-radius: 50%;
+      background: var(--coral);
+    }
+    .quiz-layout { display: grid; grid-template-columns: minmax(0, 1fr) 244px; gap: 20px; align-items: start; }
+    .question-panel, .side-panel, .result-panel, .print-sheet {
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: 0 12px 32px rgba(45, 52, 44, .035);
+    }
+    .question-panel { min-height: 558px; padding: 42px; }
+    .q-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .q-count { color: var(--muted); font: 600 11px var(--mono); letter-spacing: .3px; }
+    .q-category { padding: 8px 13px; border-radius: 22px; background: var(--mint); color: var(--green-dark); font-size: 11px; font-weight: 700; }
+    h2.question-title { margin: 29px 0 10px; font: 700 clamp(23px, 3vw, 31px)/1.28 var(--serif); letter-spacing: -.5px; }
+    .question-hint { margin: 0 0 24px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .answer-list { display: grid; gap: 10px; }
+    .answer-option {
+      width: 100%;
+      min-height: 55px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 10px 15px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: transparent;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .17s ease, background .17s ease, transform .17s ease;
+    }
+    .answer-option:hover { border-color: #9fb7aa; transform: translateY(-1px); }
+    .answer-option[aria-pressed="true"] { border-color: var(--green); background: #edf4ef; }
+    .option-letter {
+      display: grid;
+      width: 27px;
+      height: 27px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--muted);
+      font: 11px var(--mono);
+    }
+    .option-text { font-size: 14px; }
+    .selected-mark { margin-left: auto; color: var(--green); font-size: 17px; }
+    .quiz-controls { display: flex; justify-content: space-between; gap: 14px; margin-top: 29px; }
+    .btn {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 19px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: transparent;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform .17s ease, background .17s ease, border-color .17s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: #a9b5aa; }
+    .btn:focus-visible, .answer-option:focus-visible, .index-button:focus-visible, .nav a:focus-visible {
+      outline: 3px solid #83aa97;
+      outline-offset: 3px;
+    }
+    .btn:disabled { opacity: .43; cursor: not-allowed; }
+    .btn-primary { border-color: var(--green); background: var(--green); color: white; }
+    .btn-primary:hover:not(:disabled) { border-color: var(--green-dark); background: var(--green-dark); }
+    .side-panel { padding: 25px 22px 22px; }
+    .side-title { margin: 0 0 19px; font: 700 12px var(--sans); }
+    .progress-copy { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 11px; }
+    .progress-copy strong { color: var(--ink); font: 700 11px var(--mono); }
+    .progress-track { height: 5px; overflow: hidden; margin: 12px 0 20px; border-radius: 4px; background: #e9e4d8; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: var(--green); transition: width .25s ease; }
+    .question-index { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+    .index-button {
+      min-width: 0;
+      aspect-ratio: 1 / .92;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font: 11px var(--mono);
+      cursor: pointer;
+    }
+    .index-button:hover { border-color: #9fb7aa; }
+    .index-button.is-current { border-color: var(--green); background: var(--green); color: white; }
+    .index-button.is-answered:not(.is-current) { border-color: #a9c3b4; background: #edf4ef; color: var(--green-dark); }
+    .side-rule { height: 1px; margin: 21px 0 17px; border: 0; background: var(--line); }
+    .side-copy { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.65; }
+    .disclaimer { margin-top: 18px; padding-left: 12px; border-left: 2px solid var(--coral); color: var(--muted); font-size: 10px; line-height: 1.55; }
+    .finish-shortcut { width: 100%; margin-top: 17px; }
+    .result-panel { display: flex; align-items: center; justify-content: space-between; gap: 25px; margin-top: 20px; padding: 25px 30px; }
+    .result-label { color: var(--green); font: 700 10px var(--mono); letter-spacing: .5px; text-transform: uppercase; }
+    .result-copy h2 { margin: 8px 0 7px; font: 700 22px var(--serif); }
+    .result-copy p { max-width: 670px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .result-score { flex: 0 0 auto; text-align: right; }
+    .result-score strong { display: block; font: 700 43px/1 var(--serif); }
+    .result-score span { display: block; margin-top: 7px; color: var(--muted); font: 10px var(--mono); }
+    .print-tools { display: flex; gap: 10px; margin-top: 23px; }
+    .print-sheet { margin-top: 24px; padding: 28px 36px; }
+    .print-instructions { margin-bottom: 10px; padding: 14px 16px; border-radius: 11px; background: #f1efe8; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .print-item { padding: 18px 0 19px; border-bottom: 1px solid var(--line); break-inside: avoid; }
+    .print-q-title { display: flex; gap: 14px; align-items: baseline; margin: 0 0 12px; font: 700 17px/1.45 var(--serif); }
+    .print-q-num { flex: 0 0 auto; color: var(--green); font: 600 11px var(--mono); }
+    .print-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; padding-left: 29px; }
+    .print-option { color: #4b5952; font-size: 12px; line-height: 1.55; }
+    .print-answer { display: flex; align-items: baseline; gap: 8px; margin: 13px 0 0 29px; color: var(--muted); font-size: 11px; }
+    .answer-line { display: inline-block; width: 145px; height: 1em; border-bottom: 1px solid #9c9b91; }
+    .print-disclaimer { margin-top: 20px; padding: 14px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 19px max(6vw, calc((100vw - 1260px) / 2));
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.5;
+    }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    body[data-page="print"] #quizPage { display: none; }
+    body[data-page="quiz"] #printPage { display: none; }
+    @media (max-width: 760px) {
+      .topbar { height: 68px; padding: 0 20px; }
+      .brand { gap: 8px; font-size: 17px; }
+      .nav { gap: 0; }
+      .nav a { padding: 10px 11px; font-size: 11px; }
+      main { width: min(100% - 28px, 620px); margin: 34px auto 45px; }
+      .page-heading { align-items: start; flex-direction: column; gap: 10px; margin-bottom: 23px; }
+      h1 { letter-spacing: -1.4px; }
+      .time-note { margin: 0; }
+      .quiz-layout { grid-template-columns: 1fr; }
+      .question-panel { min-height: auto; padding: 25px 21px; }
+      .side-panel { order: -1; padding: 18px; }
+      .question-index { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+      .index-button { aspect-ratio: 1; }
+      .side-title { margin-bottom: 12px; }
+      .side-rule { margin: 15px 0 11px; }
+      .disclaimer { margin-top: 12px; }
+      .finish-shortcut { margin-top: 13px; }
+      .result-panel { align-items: flex-start; flex-direction: column; padding: 22px; }
+      .result-score { text-align: left; }
+      .result-score strong { font-size: 36px; }
+      .print-sheet { padding: 20px; }
+      .print-options { grid-template-columns: 1fr; gap: 5px; }
+      .print-q-title { font-size: 16px; }
+      footer { flex-direction: column; padding: 16px 20px; gap: 7px; }
+    }
+    @media print {
+      @page { size: A4; margin: 15mm; }
+      html, body { background: white !important; color: #171717 !important; }
+      .topbar, footer, .no-print { display: none !important; }
+      main { width: 100%; margin: 0; }
+      .page-heading { margin: 0 0 10px; }
+      .page-heading h1 { font-size: 29px; }
+      .page-heading p { max-width: none; margin-top: 5px; color: #444; font-size: 10px; }
+      .eyebrow { margin-bottom: 5px; color: #333; font-size: 8px; }
+      .print-sheet { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+      .print-instructions { padding: 8px 10px; background: #f2f2f2; color: #333; font-size: 9px; }
+      .print-item { padding: 9px 0 10px; border-color: #bbb; }
+      .print-q-title { margin-bottom: 6px; font-size: 12px; }
+      .print-q-num { color: #222; font-size: 8px; }
+      .print-options { gap: 3px 10px; padding-left: 23px; }
+      .print-option { color: #222; font-size: 9px; }
+      .print-answer { margin: 7px 0 0 23px; color: #333; font-size: 8px; }
+      .answer-line { width: 120px; }
+      .print-disclaimer { margin-top: 11px; padding-top: 8px; color: #444; font-size: 8px; }
+      body[data-page="quiz"] #quizPage, body[data-page="quiz"] #printPage { display: none !important; }
+      body[data-page="print"] #quizPage { display: none !important; }
+      body[data-page="print"] #printPage { display: block !important; }
+      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body data-page="quiz">
+  <header class="topbar">
+    <a class="brand" href="#quiz" aria-label="ClearMind home">
+      <span class="brand-mark" aria-hidden="true">C</span><span>clearmind</span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a id="quizNav" href="#quiz">Practice quiz</a>
+      <a id="printNav" href="#print">Print version</a>
+    </nav>
+  </header>
+
+  <main id="quizPage">
+    <header class="page-heading">
+      <div>
+        <div class="eyebrow">A little mental workout</div>
+        <h1>Reasoning, one step at a time.</h1>
+        <p>Ten short puzzles across patterns, words, logic, and space. Take your time; this is practice, not a race.</p>
+      </div>
+      <div class="time-note">About 5 minutes</div>
+    </header>
+
+    <div class="quiz-layout">
+      <section class="question-panel" aria-labelledby="questionTitle">
+        <div class="q-topline">
+          <span class="q-count" id="questionCount"></span>
+          <span class="q-category" id="questionCategory"></span>
+        </div>
+        <h2 class="question-title" id="questionTitle"></h2>
+        <p class="question-hint" id="questionHint"></p>
+        <div class="answer-list" id="answerList" role="group" aria-label="Choose one answer"></div>
+        <div class="quiz-controls">
+          <button class="btn" id="previousButton" type="button">← <span>Previous</span></button>
+          <button class="btn btn-primary" id="nextButton" type="button"><span>Next</span> →</button>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="Quiz progress">
+        <h2 class="side-title">Your session</h2>
+        <div class="progress-copy">
+          <span>Questions answered</span><strong id="answeredCount">0 / 10</strong>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="question-index" id="questionIndex" aria-label="Go to a question"></div>
+        <hr class="side-rule">
+        <p class="side-copy">Pick an answer to save it. You can move around freely and change any answer before you finish.</p>
+        <div class="disclaimer">This is an informal practice activity. Its mapped result is not a validated IQ score or diagnosis.</div>
+        <button class="btn finish-shortcut" id="finishButton" type="button">Finish now →</button>
+      </aside>
+    </div>
+    <section class="result-panel" id="resultPanel" aria-live="polite" role="status" hidden></section>
+  </main>
+
+  <main id="printPage">
+    <header class="page-heading">
+      <div>
+        <div class="eyebrow">Take it offline</div>
+        <h1>The printable set.</h1>
+        <p>The same ten questions, with room to mark your answers. Use your browser’s print dialog to print or save as PDF.</p>
+        <div class="print-tools no-print">
+          <button class="btn btn-primary" id="printButton" type="button">▤ <span>Print this page</span></button>
+          <a class="btn" href="#quiz">← <span>Back to quiz</span></a>
+        </div>
+      </div>
+    </header>
+    <section class="print-sheet" aria-label="Printable reasoning practice questions" id="printSheet">
+      <div class="print-instructions">Work at your own pace. Choose one answer for each question; there are no time limits. For the online version and its informal estimate, return to the quiz.</div>
+      <div id="printQuestions"></div>
+      <div class="print-disclaimer">Note: this is a short reasoning practice activity. Any mapped 50–140 result is an informal practice estimate, not a validated IQ score, formal psychometric assessment, or diagnosis.</div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Ten questions. A little room to think.</span>
+    <span>This practice estimate is not a validated IQ score or diagnosis.</span>
+  </footer>
+
+  <script>
+    const questions = [
+      { id: 1, category: "Number patterns", prompt: "What number comes next?  2, 4, 8, 16, …", hint: "Look for one consistent change from term to term.", options: ["24", "30", "32", "34"], answer: 2 },
+      { id: 2, category: "Number patterns", prompt: "Find the next number:  1, 1, 2, 3, 5, 8, …", hint: "Each number is built from the two numbers before it.", options: ["11", "12", "13", "15"], answer: 2 },
+      { id: 3, category: "Odd one out", prompt: "Which shape does not belong with the others?", hint: "Compare how many straight sides each shape has.", options: ["Square", "Pentagon", "Triangle", "Circle"], answer: 3 },
+      { id: 4, category: "Word relationships", prompt: "Glove is to hand as sock is to …", hint: "Think about what each item is worn on.", options: ["Shoe", "Foot", "Leg", "Toe"], answer: 1 },
+      { id: 5, category: "Logic", prompt: "All lumes are green. No green things are heavy. Which must be true?", hint: "Follow the two statements without adding assumptions.", options: ["Some lumes are heavy", "No lumes are heavy", "All heavy things are lumes", "Some green things are lumes"], answer: 1 },
+      { id: 6, category: "Number patterns", prompt: "What number completes the pattern?  3, 6, 11, 18, 27, …", hint: "Notice how much is added each time.", options: ["34", "36", "38", "40"], answer: 2 },
+      { id: 7, category: "Spatial reasoning", prompt: "A paper square is folded in half once. One hole is punched through both layers. How many holes appear when it is unfolded?", hint: "The punch passes through every layer at once.", options: ["One", "Two", "Three", "Four"], answer: 1 },
+      { id: 8, category: "Word relationships", prompt: "Choose the word that completes the pair:  Bird is to nest as bee is to …", hint: "Choose the place most closely associated with the animal.", options: ["Web", "Hive", "Den", "Stable"], answer: 1 },
+      { id: 9, category: "Logic", prompt: "Mira is older than Jo. Jo is older than Lee. Who is the youngest?", hint: "Arrange the three people from oldest to youngest.", options: ["Mira", "Jo", "Lee", "There is not enough information"], answer: 2 },
+      { id: 10, category: "Number patterns", prompt: "Which number is missing?  4, 9, 16, 25, …, 49", hint: "These numbers are made by multiplying a whole number by itself.", options: ["30", "32", "36", "40"], answer: 2 }
+    ];
+
+    let current = 0;
+    let answers = {};
+    let finished = false;
+    const letters = ["A", "B", "C", "D"];
+    const $ = (id) => document.getElementById(id);
+
+    function renderQuestion() {
+      const question = questions[current];
+      $("questionCount").textContent = `QUESTION ${String(current + 1).padStart(2, "0")} / 10`;
+      $("questionCategory").textContent = question.category;
+      $("questionTitle").textContent = question.prompt;
+      $("questionHint").textContent = question.hint;
+      $("answerList").replaceChildren(...question.options.map((option, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "answer-option";
+        button.setAttribute("aria-pressed", String(answers[question.id] === index));
+        button.dataset.testid = `answer-option-${question.id}-${index}`;
+        const letter = document.createElement("span");
+        letter.className = "option-letter";
+        letter.textContent = letters[index];
+        const text = document.createElement("span");
+        text.className = "option-text";
+        text.textContent = option;
+        button.append(letter, text);
+        if (answers[question.id] === index) {
+          const mark = document.createElement("span");
+          mark.className = "selected-mark";
+          mark.setAttribute("aria-hidden", "true");
+          mark.textContent = "✓";
+          button.append(mark);
+        }
+        button.addEventListener("click", () => {
+          answers[question.id] = index;
+          render();
+        });
+        return button;
+      }));
+      $("previousButton").disabled = current === 0;
+      $("nextButton").innerHTML = current === questions.length - 1
+        ? "<span>Finish session</span> ✓"
+        : "<span>Next</span> →";
+    }
+
+    function renderProgress() {
+      const answered = Object.keys(answers).length;
+      $("answeredCount").textContent = `${answered} / 10`;
+      $("progressFill").style.width = `${answered * 10}%`;
+      $("progressBar").setAttribute("aria-valuenow", String(answered));
+      $("questionIndex").replaceChildren(...questions.map((question, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "index-button" + (index === current ? " is-current" : "") + (answers[question.id] !== undefined ? " is-answered" : "");
+        button.textContent = String(index + 1);
+        button.setAttribute("aria-label", `Go to question ${index + 1}${answers[question.id] !== undefined ? ", answered" : ", unanswered"}`);
+        button.setAttribute("aria-current", index === current ? "step" : "false");
+        button.addEventListener("click", () => { current = index; render(); });
+        return button;
+      }));
+    }
+
+    function renderResult() {
+      const panel = $("resultPanel");
+      if (!finished) {
+        panel.hidden = true;
+        panel.replaceChildren();
+        return;
+      }
+      const correct = questions.reduce((total, question) => total + (answers[question.id] === question.answer ? 1 : 0), 0);
+      const unanswered = questions.length - Object.keys(answers).length;
+      const score = 50 + correct * 9;
+      panel.hidden = false;
+      panel.innerHTML = `
+        <div class="result-copy">
+          <div class="result-label">Session complete · ${correct} of 10 correct</div>
+          <h2>A satisfying bit of practice.</h2>
+          <p>Your mapped result is an informal practice estimate only—not a validated IQ score, formal psychometric assessment, or diagnosis.${unanswered ? ` ${unanswered} unanswered ${unanswered === 1 ? "question was" : "questions were"} counted as incorrect.` : ""}</p>
+        </div>
+        <div class="result-score"><strong>${score}</strong><span>informal estimate · 50–140</span></div>`;
+    }
+
+    function updatePage() {
+      const page = location.hash === "#print" ? "print" : "quiz";
+      document.body.dataset.page = page;
+      $("quizNav").setAttribute("aria-current", page === "quiz" ? "page" : "false");
+      $("printNav").setAttribute("aria-current", page === "print" ? "page" : "false");
+      document.title = page === "print" ? "Print the puzzles — ClearMind" : "Reasoning practice — ClearMind";
+    }
+
+    function renderPrintSheet() {
+      $("printQuestions").replaceChildren(...questions.map((question) => {
+        const article = document.createElement("article");
+        article.className = "print-item";
+        const title = document.createElement("h2");
+        title.className = "print-q-title";
+        const number = document.createElement("span");
+        number.className = "print-q-num";
+        number.textContent = String(question.id).padStart(2, "0");
+        const prompt = document.createElement("span");
+        prompt.textContent = question.prompt;
+        title.append(number, prompt);
+        const options = document.createElement("div");
+        options.className = "print-options";
+        question.options.forEach((option, index) => {
+          const item = document.createElement("div");
+          item.className = "print-option";
+          item.textContent = `${letters[index]}.  ${option}`;
+          options.append(item);
+        });
+        const answer = document.createElement("div");
+        answer.className = "print-answer";
+        answer.append(document.createTextNode("Your answer "));
+        const line = document.createElement("span");
+        line.className = "answer-line";
+        line.setAttribute("aria-hidden", "true");
+        answer.append(line);
+        article.append(title, options, answer);
+        return article;
+      }));
+    }
+
+    function render() {
+      renderQuestion();
+      renderProgress();
+      renderResult();
+      updatePage();
+    }
+
+    $("previousButton").addEventListener("click", () => { current = Math.max(0, current - 1); render(); });
+    $("nextButton").addEventListener("click", () => {
+      if (current === questions.length - 1) {
+        finished = true;
+        render();
+      } else {
+        current = Math.min(questions.length - 1, current + 1);
+        render();
+      }
+    });
+    $("finishButton").addEventListener("click", () => { finished = true; render(); $("resultPanel").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+    $("printButton").addEventListener("click", () => window.print());
+    window.addEventListener("hashchange", updatePage);
+    renderPrintSheet();
+    render();
+  </script>
+</body>
+</html>
